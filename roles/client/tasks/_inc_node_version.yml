@@ -54,7 +54,7 @@
   rescue:
 
     - name: Ensure Galaxy version is set
-      include_tasks: _inc_galaxy_version.yml
+      include_tasks: "{{ role_path }}/../version/tasks/main.yml"
       when: __galaxy_major_version is undefined
 
     - name: Sanity check whether .node_version should be present
