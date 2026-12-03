@@ -1,5 +1,17 @@
 ---
 
+# The conditions of the handlers below depend on the Galaxy version, which is not set if the play was limited (e.g. with
+# --tags) to tasks that do not determine it. This must stay ahead of the handlers that listen on the same topics.
+# With galaxy_manage_restart false those handlers are skipped before they look at the version, so it isn't needed.
+# include_role can't be a handler, so include the version role's tasks directly.
+- name: Ensure Galaxy version is set for the handlers
+  ansible.builtin.include_tasks: "{{ role_path }}/../version/tasks/main.yml"
+  when: "galaxy_manage_restart | bool and __galaxy_major_version is undefined"
+  listen:
+    - start galaxy
+    - restart galaxy
+    - galaxyctl update
+
 # Gravity handlers for 22.05
 - name: galaxy gravity restart (22.05)
   command: "{{ galaxy_gravity_command }} {{ galaxy_gravity_restart_action }}{{ ' --start-if-stopped' if (galaxy_gravity_restart_action == 'graceful' and galaxy_gravity_graceful_start_if_stopped) else '' }}"
@@ -7,7 +19,7 @@
   environment:
     GRAVITY_STATE_DIR: "{{ galaxy_gravity_state_dir }}"
   listen: "restart galaxy"
-  when: "__galaxy_major_version is version('23.0', '<')"
+  when: "galaxy_manage_restart | bool and __galaxy_major_version is version('23.0', '<')"
   become: yes
   become_user: "{{ galaxy_user_name }}"
 
@@ -17,7 +29,7 @@
   environment:
     GRAVITY_STATE_DIR: "{{ galaxy_gravity_state_dir }}"
   listen: "galaxyctl update"
-  when: "__galaxy_major_version is version('23.0', '<')"
+  when: "galaxy_manage_restart | bool and __galaxy_major_version is version('23.0', '<')"
   become: yes
   become_user: "{{ galaxy_user_name }}"
 
@@ -27,8 +39,9 @@
   changed_when: true
   environment:
     PYTHONDONTWRITEBYTECODE: "1"
+    GRAVITY_STATE_DIR: "{{ galaxy_gravity_state_dir }}"
   listen: "galaxyctl update"
-  when: "__galaxy_major_version is version('23.0', '>=')"
+  when: "galaxy_manage_restart | bool and __galaxy_major_version is version('23.0', '>=')"
   become: yes
   become_user: "{{ (__galaxy_gravity_pm == 'systemd' and galaxy_systemd_root) | ternary('root', galaxy_user_name) }}"
 
@@ -37,7 +50,8 @@
   changed_when: true
   environment:
     PYTHONDONTWRITEBYTECODE: "1"
+    GRAVITY_STATE_DIR: "{{ galaxy_gravity_state_dir }}"
   listen: "restart galaxy"
-  when: "__galaxy_major_version is version('23.0', '>=')"
+  when: "galaxy_manage_restart | bool and __galaxy_major_version is version('23.0', '>=')"
   become: yes
   become_user: "{{ (__galaxy_gravity_pm == 'systemd' and galaxy_systemd_root) | ternary('root', galaxy_user_name) }}"

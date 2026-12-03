@@ -35,8 +35,8 @@
 
 - name: Install local tools
   copy:
-    src: "{{ galaxy_local_tools_src_dir }}/{{ item.file | default(item) }}"
-    dest: "{{ galaxy_local_tools_dir }}/{{ item.file | default(item) }}"
+    src: "{{ galaxy_local_tools_src_dir }}/{{ (item.dir | regex_replace('/+$', '')) ~ '/' if item.dir is defined else item.file | default(item) }}"
+    dest: "{{ galaxy_local_tools_dir }}/{{ (item.dir | regex_replace('/+$', '')) ~ '/' if item.dir is defined else item.file | default(item) }}"
     mode: preserve
     group: "{{ galaxy_group_name | default(omit) }}"
   loop: "{{ galaxy_local_tools | default([]) }}"
