@@ -1,5 +1,27 @@
 ---
 
+# The venv is emptied rather than removed: the privsep user may not be able to write to its parent directory, and the
+# directory keeps the ownership and mode set by the path management tasks. The dependencies role must run later in the
+# same play to reinstall them.
+- name: Find contents of Galaxy virtualenv to clean
+  ansible.builtin.find:
+    paths: "{{ galaxy_venv_dir }}"
+    file_type: any
+    hidden: true
+  register: __galaxy_venv_contents
+  when: galaxy_force_clean_virtualenv | bool
+
+- name: Remove contents of Galaxy virtualenv
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ __galaxy_venv_contents.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path }}"
+  when: galaxy_force_clean_virtualenv | bool
+  notify:
+    - restart galaxy
+
 - name: Create Galaxy virtualenv
   pip:
     name: pip
