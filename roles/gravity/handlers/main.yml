@@ -39,6 +39,7 @@
   changed_when: true
   environment:
     PYTHONDONTWRITEBYTECODE: "1"
+    GRAVITY_STATE_DIR: "{{ galaxy_gravity_state_dir }}"
   listen: "galaxyctl update"
   when: "galaxy_manage_restart | bool and __galaxy_major_version is version('23.0', '>=')"
   become: yes
@@ -49,6 +50,7 @@
   changed_when: true
   environment:
     PYTHONDONTWRITEBYTECODE: "1"
+    GRAVITY_STATE_DIR: "{{ galaxy_gravity_state_dir }}"
   listen: "restart galaxy"
   when: "galaxy_manage_restart | bool and __galaxy_major_version is version('23.0', '>=')"
   become: yes
