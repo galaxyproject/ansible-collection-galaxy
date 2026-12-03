@@ -10,7 +10,7 @@
     name: galaxy.service
     state: started
     scope: "{{ galaxy_systemd_root | ternary(omit, 'user') }}"
-  when: "galaxy_systemd_mode == 'gravity'"
+  when: "galaxy_manage_restart | bool and galaxy_systemd_mode == 'gravity'"
   listen: "start galaxy"
 
 - name: galaxy mule restart
@@ -18,5 +18,5 @@
     name: galaxy.service
     state: restarted
     scope: "{{ galaxy_systemd_root | ternary(omit, 'user') }}"
-  when: "galaxy_systemd_mode == 'mule'"
+  when: "galaxy_manage_restart | bool and galaxy_systemd_mode == 'mule'"
   listen: "restart galaxy"
